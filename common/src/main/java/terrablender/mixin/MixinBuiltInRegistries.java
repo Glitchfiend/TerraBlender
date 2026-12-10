@@ -17,40 +17,43 @@
  */
 package terrablender.mixin;
 
-import com.mojang.serialization.Lifecycle;
-import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.BuiltinRegistryBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.ModifyArgs;
+import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 import terrablender.core.TerraBlender;
 import terrablender.worldgen.surface.NamespacedSurfaceRuleSource;
 
-@Mixin(BuiltInRegistries.class)
+@Mixin(BuiltinRegistryBuilder.class)
 public abstract class MixinBuiltInRegistries
 {
-    @Shadow(remap = false)
-    private static <T, R extends WritableRegistry<T>> R internalRegister(ResourceKey<? extends Registry<T>> $$0, R $$1, BuiltInRegistries.RegistryBootstrap<T> $$2) { return null; }
-
-    @Inject(method="registerSimple(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/core/registries/BuiltInRegistries$RegistryBootstrap;)Lnet/minecraft/core/Registry;", at=@At("HEAD"), cancellable = true, remap = false)
-    private static void registerSimple(ResourceKey key, BuiltInRegistries.RegistryBootstrap bootstrap, CallbackInfoReturnable<Registry> cir)
+    @ModifyArgs(
+        method = "registerSimple",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/core/registries/BuiltinRegistryBuilder;internalRegister(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/core/WritableRegistry;Lnet/minecraft/core/registries/BuiltinRegistryBuilder$RegistryBootstrap;)Lnet/minecraft/core/WritableRegistry;"
+        ),
+        remap = false
+    )
+    private void wrapMaterialRuleBootstrap(Args args)
     {
+        ResourceKey<?> key = args.get(0);
         if (key == Registries.MATERIAL_RULE_TYPE)
         {
-            cir.setReturnValue(internalRegister(key, new MappedRegistry(key, Lifecycle.stable(), false), (registry -> {
+            BuiltinRegistryBuilder.RegistryBootstrap<Object> bootstrap = args.get(2);
+            args.set(2, (BuiltinRegistryBuilder.RegistryBootstrap<Object>) registry -> {
                 // Run the Vanilla bootstrap
                 bootstrap.run(registry);
 
                 // Run our bootstrap
-                return Registry.register(registry, Identifier.fromNamespaceAndPath(TerraBlender.MOD_ID, "merged"), NamespacedSurfaceRuleSource.CODEC);
-            })));
+                Registry.register(registry, Identifier.fromNamespaceAndPath(TerraBlender.MOD_ID, "merged"), NamespacedSurfaceRuleSource.CODEC);
+            });
         }
     }
 }

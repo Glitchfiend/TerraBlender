@@ -3,8 +3,8 @@ accessWidener v2 official
 # BiomeSource
 mutable field net/minecraft/world/level/biome/BiomeSource possibleBiomes Ljava/util/function/Supplier;
 
-# BuiltInRegistries
-accessible class net/minecraft/core/registries/BuiltInRegistries$RegistryBootstrap
+# BuiltinRegistryBuilder
+accessible class net/minecraft/core/registries/BuiltinRegistryBuilder$RegistryBootstrap
 
 # Climate
 accessible class net/minecraft/world/level/biome/Climate$RTree
