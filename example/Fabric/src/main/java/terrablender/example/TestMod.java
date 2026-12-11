@@ -19,8 +19,8 @@ package terrablender.example;
 
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
+import terrablender.api.MaterialRuleManager;
 import terrablender.api.Regions;
-import terrablender.api.SurfaceRuleManager;
 import terrablender.api.TerraBlenderApi;
 
 public class TestMod implements ModInitializer, TerraBlenderApi
@@ -40,7 +40,7 @@ public class TestMod implements ModInitializer, TerraBlenderApi
         Regions.register(new TestRegion1(Identifier.fromNamespaceAndPath(MOD_ID, "overworld_1"), 2));
         Regions.register(new TestRegion2(Identifier.fromNamespaceAndPath(MOD_ID, "overworld_2"), 2));
 
-        // Register our surface rules
-        SurfaceRuleManager.addSurfaceRules(SurfaceRuleManager.RuleCategory.OVERWORLD, MOD_ID, TestSurfaceRuleData.SURFACE);
+        // Register our material rules
+        MaterialRuleManager.addRules(MaterialRuleManager.RuleCategory.OVERWORLD, MOD_ID, TestSurfaceRuleData.SURFACE);
     }
 }

@@ -34,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import terrablender.worldgen.IExtendedMultiNoiseBiomeSource;
 import terrablender.worldgen.IExtendedParameterList;
 
-import java.util.List;
+import java.util.function.BiConsumer;
 
 @Mixin(MultiNoiseBiomeSource.class)
 public abstract class MixinMultiNoiseBiomeSource implements IExtendedMultiNoiseBiomeSource
@@ -57,12 +57,12 @@ public abstract class MixinMultiNoiseBiomeSource implements IExtendedMultiNoiseB
     }
 
     @Inject(method="addDebugInfo", at =@At("TAIL"), remap = false)
-    public void addDebugInfo(List<String> debugLines, BlockPos pos, Climate.Sampler sampler, CallbackInfo ci)
+    public void addDebugInfo(BiConsumer<String, String> addFact, BlockPos pos, Climate.Sampler sampler, CallbackInfo ci)
     {
         int qx = QuartPos.fromBlock(pos.getX());
         int qz = QuartPos.fromBlock(pos.getZ());
         IExtendedParameterList<Holder<Biome>> extension = (IExtendedParameterList<Holder<Biome>>) this.parameters();
-        if (extension.isInitialized()) debugLines.add("Region: " + extension.getRegion(extension.getUniqueness(qx, 0, qz)).getName().toString());
+        if (extension.isInitialized()) addFact.accept("Region", extension.getRegion(extension.getUniqueness(qx, 0, qz)).getName().toString());
     }
 
     @Override

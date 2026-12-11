@@ -20,7 +20,6 @@ package terrablender.mixin;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -34,7 +33,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Mixin(BiomeSource.class)
-public abstract class MixinBiomeSource implements BiomeResolver, IExtendedBiomeSource
+public abstract class MixinBiomeSource implements IExtendedBiomeSource
 {
     @Shadow(remap = false)
     public Supplier<Set<Holder<Biome>>> possibleBiomes;

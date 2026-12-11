@@ -21,7 +21,7 @@ import com.mojang.serialization.Lifecycle;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.BuiltinRegistryBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -33,14 +33,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import terrablender.core.TerraBlender;
 import terrablender.worldgen.surface.NamespacedSurfaceRuleSource;
 
-@Mixin(BuiltInRegistries.class)
-public abstract class MixinBuiltInRegistries
+@Mixin(BuiltinRegistryBuilder.class)
+public abstract class MixinBuiltinRegistryBuilder
 {
     @Shadow(remap = false)
-    private static <T, R extends WritableRegistry<T>> R internalRegister(ResourceKey<? extends Registry<T>> $$0, R $$1, BuiltInRegistries.RegistryBootstrap<T> $$2) { return null; }
+    private <T, R extends WritableRegistry<T>> R internalRegister(ResourceKey<? extends Registry<T>> $$0, R $$1, BuiltinRegistryBuilder.RegistryBootstrap<T> $$2) { return null; }
 
-    @Inject(method="registerSimple(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/core/registries/BuiltInRegistries$RegistryBootstrap;)Lnet/minecraft/core/Registry;", at=@At("HEAD"), cancellable = true, remap = false)
-    private static void registerSimple(ResourceKey key, BuiltInRegistries.RegistryBootstrap bootstrap, CallbackInfoReturnable<Registry> cir)
+    @Inject(method="registerSimple(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/core/registries/BuiltinRegistryBuilder$RegistryBootstrap;)Lnet/minecraft/core/Registry;", at=@At("HEAD"), cancellable = true, remap = false)
+    private void registerSimple(ResourceKey key, BuiltinRegistryBuilder.RegistryBootstrap bootstrap, CallbackInfoReturnable<Registry> cir)
     {
         if (key == Registries.MATERIAL_RULE_TYPE)
         {
@@ -49,7 +49,7 @@ public abstract class MixinBuiltInRegistries
                 bootstrap.run(registry);
 
                 // Run our bootstrap
-                return Registry.register(registry, Identifier.fromNamespaceAndPath(TerraBlender.MOD_ID, "merged"), NamespacedSurfaceRuleSource.CODEC);
+                Registry.register(registry, Identifier.fromNamespaceAndPath(TerraBlender.MOD_ID, "merged"), NamespacedSurfaceRuleSource.CODEC);
             })));
         }
     }

@@ -6,8 +6,7 @@ package terrablender.util;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import net.minecraft.SharedConstants;
-import net.minecraft.util.Util;
+import net.minecraft.util.DevUtil;
 import org.slf4j.Logger;
 
 public class Weight {
@@ -35,9 +34,9 @@ public class Weight {
 
     private static void validateWeight(int i) {
         if (i < 0) {
-            throw (IllegalArgumentException) Util.pauseInIde(new IllegalArgumentException("Weight should be >= 0"));
+            throw (IllegalArgumentException) DevUtil.pauseInIde(new IllegalArgumentException("Weight should be >= 0"));
         } else {
-            if (i == 0 && SharedConstants.IS_RUNNING_IN_IDE) {
+            if (i == 0 && DevUtil.IS_RUNNING_IN_IDE) {
                 LOGGER.warn("Found 0 weight, make sure this is intentional!");
             }
 

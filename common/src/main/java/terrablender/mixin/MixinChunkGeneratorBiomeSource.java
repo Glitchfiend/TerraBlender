@@ -16,7 +16,7 @@ import terrablender.worldgen.IExtendedParameterList;
 @Mixin(ChunkGenerator.class)
 public class MixinChunkGeneratorBiomeSource {
 
-    @ModifyExpressionValue(method = "doCreateBiomes", at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/chunk/ChunkGenerator;biomeSource:Lnet/minecraft/world/level/biome/BiomeSource;"), remap = false)
+    @ModifyExpressionValue(method = "doCreateNoiseBiomes", at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/chunk/ChunkGenerator;biomeSource:Lnet/minecraft/world/level/biome/BiomeSource;"), remap = false)
     private BiomeSource modifyBiomeSource(BiomeSource biomeSource) {
         if (biomeSource instanceof MultiNoiseBiomeSource multiNoiseBiomeSource && ((IExtendedParameterList<Holder<Biome>>) multiNoiseBiomeSource.parameters()).isInitialized()) {
             MultiNoiseBiomeSource cloned = ((IExtendedMultiNoiseBiomeSource) multiNoiseBiomeSource).clone();

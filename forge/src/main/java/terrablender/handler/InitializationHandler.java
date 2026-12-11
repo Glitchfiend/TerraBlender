@@ -17,8 +17,11 @@
  */
 package terrablender.handler;
 
+import com.mojang.serialization.Lifecycle;
 import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -55,12 +58,15 @@ public class InitializationHandler
                 if (BuiltInRegistries.REGISTRY instanceof MappedRegistry<? extends Registry<?>> mappedRegistry) {
                     mappedRegistry.unfreeze();
                 }
-
-                Registry<T> registry = BuiltInRegistries.registerSimple(key, _ -> new Object());
+                
+                MappedRegistry<T> registry = new MappedRegistry<>(key, Lifecycle.stable(), false);
+                ((WritableRegistry<Registry<T>>)(Object)BuiltInRegistries.REGISTRY).register(key, registry, RegistrationInfo.BUILT_IN);
 
                 if (BuiltInRegistries.REGISTRY instanceof MappedRegistry<? extends Registry<?>> mappedRegistry) {
                     mappedRegistry.freeze();
                 }
+
+                entryRegistrar.accept((id, value) -> Registry.register(registry, id, value));
                 return () -> registry;
             }
         });
